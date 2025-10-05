@@ -1,0 +1,1059 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stella — Space Weather Buddy</title>
+    <meta name="description" content="Explore space weather phenomena with Stella, your interactive space weather companion. Learn about solar winds, auroras, and more!" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1a2e 25%, #16213e 50%, #0f1419 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            transform: scaleX(-1); /* Horizontal flip - mirror for reflection viewing */
+        }
+
+        /* Animated starfield background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Particle effects canvas */
+        .fx-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Main app container */
+        .app {
+            position: relative;
+            z-index: 3;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header styling */
+        .header {
+            text-align: center;
+            padding: 3rem 2rem 2rem;
+            position: relative;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 50%, #a8edea 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px rgba(79, 172, 254, 0.3);
+        }
+
+        .header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+        }
+
+        .persona {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .lead {
+            font-size: 1.2rem;
+            color: #a8b2d1;
+            font-weight: 400;
+            margin-bottom: 2rem;
+        }
+
+        /* Main content area */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 2rem 3rem;
+        }
+
+        /* Menu grid */
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+
+        /* Professional button styling */
+        .menu-btn {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.1) 0%, rgba(0, 242, 254, 0.05) 100%);
+            border: 1px solid rgba(79, 172, 254, 0.2);
+            color: #ffffff;
+            padding: 1.5rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-height: 80px;
+        }
+
+    /* Make ask-card input and buttons visually consistent */
+    #ask-input { font-size: 1rem; }
+    #ask-results img { max-width: 100%; height: auto; }
+
+        .menu-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .menu-btn:hover::before {
+            left: 100%;
+        }
+
+        .menu-btn:hover {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.2) 0%, rgba(0, 242, 254, 0.1) 100%);
+            border-color: rgba(79, 172, 254, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.2), 0 0 20px rgba(0, 242, 254, 0.1);
+        }
+
+        .menu-btn:active {
+            transform: translateY(0);
+        }
+
+        .menu-btn:focus {
+            outline: 2px solid rgba(79, 172, 254, 0.6);
+            outline-offset: 2px;
+        }
+
+        /* Card styling */
+        .card {
+            background: rgba(11, 20, 38, 0.8);
+            border: 1px solid rgba(79, 172, 254, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            max-width: 900px;
+            width: 100%;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card.hidden {
+            display: none;
+        }
+
+        .card h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .intro {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #a8b2d1;
+            margin-bottom: 2rem;
+        }
+
+        .video-wrap {
+            margin: 2rem 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .video-wrap video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .video-note {
+            font-size: 0.9rem;
+            color: #64748b;
+            text-align: center;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        .fact, .impact, .fun-question {
+            background: rgba(79, 172, 254, 0.05);
+            border-left: 4px solid #4facfe;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .fact strong, .impact strong, .fun-question strong {
+            color: #4facfe;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .impact ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .impact li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(79, 172, 254, 0.1);
+        }
+
+        .impact li:last-child {
+            border-bottom: none;
+        }
+
+        .qa {
+            margin-top: 1rem;
+        }
+
+        .qa input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid rgba(79, 172, 254, 0.3);
+            border-radius: 8px;
+            background: rgba(11, 20, 38, 0.5);
+            color: #ffffff;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .qa input:focus {
+            outline: 2px solid #4facfe;
+            outline-offset: 2px;
+        }
+
+        .qa button {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: #ffffff;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .qa button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .feedback {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .nav {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .nav button {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: #ffffff;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .nav button.secondary {
+            background: rgba(79, 172, 254, 0.1);
+            border: 1px solid rgba(79, 172, 254, 0.3);
+        }
+
+        .nav button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #64748b;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(79, 172, 254, 0.1);
+            margin-top: auto;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header {
+                padding: 2rem 1rem 1rem;
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .menu {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+                margin: 1rem 0;
+            }
+
+            .nav {
+                flex-direction: column;
+            }
+
+            .nav button {
+                min-width: auto;
+            }
+        }
+
+        /* Accessibility improvements */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Loading animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .menu-btn {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .menu-btn:nth-child(1) { animation-delay: 0.1s; }
+        .menu-btn:nth-child(2) { animation-delay: 0.2s; }
+        .menu-btn:nth-child(3) { animation-delay: 0.3s; }
+        .menu-btn:nth-child(4) { animation-delay: 0.4s; }
+        .menu-btn:nth-child(5) { animation-delay: 0.5s; }
+        .menu-btn:nth-child(6) { animation-delay: 0.6s; }
+        .menu-btn:nth-child(7) { animation-delay: 0.7s; }
+        .menu-btn:nth-child(8) { animation-delay: 0.8s; }
+        .menu-btn:nth-child(9) { animation-delay: 0.9s; }
+
+        /* Chat interface styling */
+        .chat-message {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border-radius: 12px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .chat-message.user {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.2), rgba(0, 242, 254, 0.1));
+            border: 1px solid rgba(79, 172, 254, 0.3);
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .chat-message.assistant {
+            background: rgba(11, 20, 38, 0.6);
+            border: 1px solid rgba(79, 172, 254, 0.2);
+            margin-right: auto;
+        }
+
+        .chat-message .message-header {
+            font-size: 0.8rem;
+            color: #a8b2d1;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .chat-message .message-content {
+            line-height: 1.5;
+        }
+
+        .chat-typing {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #a8b2d1;
+            font-style: italic;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            background: #4facfe;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated starfield background -->
+    <div class="stars" id="stars"></div>
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <div class="app">
+        <header class="header" role="banner">
+            <div class="logo" aria-label="Stella Space Weather Buddy">⭐ Stella</div>
+            <h1>Hi — I'm <span class="persona">Stella</span>, your Space Weather Buddy!</h1>
+            <p class="lead">Do you want to explore what's happening in space today?</p>
+        </header>
+
+        <main class="main" role="main">
+            <section class="menu" role="navigation" aria-label="Space Weather Topics">
+                <button class="menu-btn" data-key="solar_wind" aria-describedby="solar-wind-desc">
+                    <span style="font-size: 1.5rem;">☀️</span>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">Solar Wind</div>
+                        <div style="font-size: 0.9rem; color: #a8b2d1;">Stream of charged particles from the Sun</div>
+                    </div>
+                </button>
+                <button class="menu-btn" data-key="solar_storms" aria-describedby="solar-storms-desc">
+                    <span style="font-size: 1.5rem;">🌪️</span>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">Solar Storms</div>
+                        <div style="font-size: 0.9rem; color: #a8b2d1;">Disturbances affecting space weather and Earth</div>
+                    </div>
+                </button>
+                <button class="menu-btn" data-key="solar_flares" aria-describedby="solar-flares-desc">
+                    <span style="font-size: 1.5rem;">💥</span>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">Solar Flares</div>
+                        <div style="font-size: 0.9rem; color: #a8b2d1;">Sudden bursts of radiation and energy</div>
+                    </div>
+                </button>
+                <button class="menu-btn" data-key="cme" aria-describedby="cme-desc">
+                    <span style="font-size: 1.5rem;">🌌</span>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">Coronal Mass Ejections</div>
+                        <div style="font-size: 0.9rem; color: #a8b2d1;">Huge plasma clouds ejected into space</div>
+                    </div>
+                </button>
+                <button class="menu-btn" data-key="radiation_belts" aria-describedby="radiation-belts-desc">
+                    <span style="font-size: 1.5rem;">🛰️</span>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">Radiation Belts</div>
+                        <div style="font-size: 0.9rem; color: #a8b2d1;">High-energy particle regions around Earth</div>
+                    </div>
+                </button>
+                <button class="menu-btn" data-key="auroras" aria-describedby="auroras-desc">
+                    <span style="font-size: 1.5rem;">🌠</span>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">Auroras</div>
+                        <div style="font-size: 0.9rem; color: #a8b2d1;">Beautiful light displays in polar regions</div>
+                    </div>
+                </button>
+                <button class="menu-btn" data-key="quiz" aria-describedby="quiz-desc">
+                    <span style="font-size: 1.5rem;">🧩</span>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">Quiz & Ask Me Anything</div>
+                        <div style="font-size: 0.9rem; color: #a8b2d1;">Test your knowledge and ask questions</div>
+                    </div>
+                </button>
+                <button class="menu-btn" data-key="ask" aria-describedby="ask-desc">
+                    <span style="font-size: 1.5rem;">🔭</span>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">Ask NASA</div>
+                        <div style="font-size: 0.9rem; color: #a8b2d1;">Ask a question and search NASA's public APIs for an answer</div>
+                    </div>
+                </button>
+                <button class="menu-btn" data-key="chat" aria-describedby="chat-desc">
+                    <span style="font-size: 1.5rem;">🤖</span>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">Chat with Stella AI</div>
+                        <div style="font-size: 0.9rem; color: #a8b2d1;">Have a conversation with AI-powered Stella about space</div>
+                    </div>
+                </button>
+            </section>
+
+            <section id="card" class="card hidden" role="region" aria-labelledby="card-title">
+                <h2 id="card-title"></h2>
+                <p id="intro" class="intro"></p>
+
+                <div class="video-wrap">
+                    <video id="story-video" controls playsinline poster="assets/poster.png" aria-label="Educational video about space weather phenomenon">
+                        <source id="video-src" src="" type="video/mp4">
+                        Your browser does not support HTML5 video.
+                    </video>
+                    <p class="video-note">(Replace the placeholder MP4 in /videos with your 30–45s animation.)</p>
+                </div>
+
+                <div class="fact">
+                    <strong>NASA Fact:</strong>
+                    <p id="nasa-fact"></p>
+                </div>
+
+                <div class="impact">
+                    <strong>Impact on Earth:</strong>
+                    <ul id="impact-list"></ul>
+                </div>
+
+                <div class="fun-question">
+                    <strong>Fun question for kids:</strong>
+                    <p id="fun-question"></p>
+                    <div class="qa">
+                        <label for="kid-answer" class="sr-only">Your answer</label>
+                        <input id="kid-answer" placeholder="Type your answer…" aria-describedby="answer-feedback" />
+                        <button id="submit-answer" aria-describedby="answer-feedback">Submit</button>
+                        <p id="answer-feedback" class="feedback" role="status" aria-live="polite"></p>
+                    </div>
+                </div>
+
+                <div class="nav">
+                    <button id="another-btn">Want to explore another phenomenon?</button>
+                    <button id="home-btn" class="secondary">Back to Main Menu</button>
+                </div>
+            </section>
+
+            <section id="quiz-card" class="card hidden" role="region" aria-labelledby="quiz-title">
+                <h2 id="quiz-title">Quiz — Quick Space Weather Question</h2>
+                <p id="quiz-question"></p>
+                <div id="quiz-options" role="radiogroup" aria-labelledby="quiz-question"></div>
+                <p id="quiz-feedback" class="feedback" role="status" aria-live="polite"></p>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
+                    <button id="quiz-prev" class="secondary">Previous</button>
+                    <button id="quiz-next">Next</button>
+                    <button id="quiz-back">Back</button>
+                </div>
+            </section>
+
+            <section id="ask-card" class="card hidden" role="region" aria-labelledby="ask-title">
+                <h2 id="ask-title">Ask NASA — Search public NASA media</h2>
+                <p>Type a short question or keywords (for example: "aurora explanation", "coronal mass ejection images")</p>
+                <div style="display:flex;gap:0.5rem;margin-top:0.75rem;align-items:center;">
+                    <input id="ask-input" placeholder="Ask NASA..." style="flex:1;padding:0.8rem;border-radius:12px;border:1px solid rgba(79,172,254,0.12);background:rgba(11,20,38,0.6);color:#fff;font-size:1rem;" />
+                    <button id="ask-submit" class="menu-btn" style="padding:0.6rem 1rem;min-width:120px;">Search</button>
+                    <button id="ask-back" class="menu-btn secondary" style="min-width:100px;">Back</button>
+                </div>
+                <div id="ask-results" style="margin-top:1rem;"></div>
+                <p id="ask-status" class="video-note" style="margin-top:0.5rem;"></p>
+            </section>
+
+            <section id="chat-card" class="card hidden" role="region" aria-labelledby="chat-title">
+                <h2 id="chat-title">Chat with Stella AI</h2>
+                <p>Ask me anything about space weather, astronomy, or space science! I'm here to help you learn.</p>
+                
+                <div id="chat-container" style="height: 400px; overflow-y: auto; border: 1px solid rgba(79,172,254,0.2); border-radius: 12px; padding: 1rem; margin: 1rem 0; background: rgba(11,20,38,0.3);">
+                    <div id="chat-messages"></div>
+                </div>
+                
+                <div style="display:flex;gap:0.5rem;margin-top:0.75rem;align-items:center;">
+                    <input id="chat-input" placeholder="Ask Stella anything about space..." style="flex:1;padding:0.8rem;border-radius:12px;border:1px solid rgba(79,172,254,0.12);background:rgba(11,20,38,0.6);color:#fff;font-size:1rem;" />
+                    <button id="voice-toggle" class="menu-btn" style="padding:0.6rem 1rem;min-width:120px;" onclick="toggleVoice()">🔊 Voice On</button>
+                    <button id="chat-send" class="menu-btn" style="padding:0.6rem 1rem;min-width:120px;">Send</button>
+                    <button id="chat-back" class="menu-btn secondary" style="min-width:100px;">Back</button>
+                </div>
+                
+                <div id="chat-status" class="video-note" style="margin-top:0.5rem;"></div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <small>Content credit: Adapted educational material (NASA, NOAA) — replace facts with exact citations before publishing.</small>
+        </footer>
+    </div>
+
+    <script>
+        // Visual Effects and Animations
+        class StellarEffects {
+            constructor() {
+                this.fxCanvas = document.getElementById('fx-canvas');
+                this.ctx = this.fxCanvas.getContext('2d');
+                this.particles = [];
+                this.shootingStars = [];
+                this.effects = [];
+                this.init();
+            }
+
+            init() {
+                this.resizeCanvas();
+                this.createStarfield();
+                this.createParticles();
+                this.startAnimation();
+                this.bindEvents();
+            }
+
+            resizeCanvas() {
+                const dpr = Math.max(1, window.devicePixelRatio || 1);
+                this.fxCanvas.width = Math.floor(innerWidth * dpr);
+                this.fxCanvas.height = Math.floor(innerHeight * dpr);
+                this.fxCanvas.style.width = innerWidth + 'px';
+                this.fxCanvas.style.height = innerHeight + 'px';
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            createStarfield() {
+                const starsContainer = document.getElementById('stars');
+                const numStars = 150;
+                
+                for (let i = 0; i < numStars; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.width = Math.random() * 3 + 1 + 'px';
+                    star.style.height = star.style.width;
+                    star.style.animationDelay = Math.random() * 3 + 's';
+                    star.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    starsContainer.appendChild(star);
+                }
+            }
+
+            createParticles() {
+                for (let i = 0; i < 50; i++) {
+                    this.particles.push({
+                        x: Math.random() * innerWidth,
+                        y: Math.random() * innerHeight,
+                        vx: (Math.random() - 0.5) * 0.5,
+                        vy: (Math.random() - 0.5) * 0.5,
+                        size: Math.random() * 2 + 1,
+                        opacity: Math.random() * 0.5 + 0.2
+                    });
+                }
+            }
+
+            spawnShootingStar() {
+                const y = Math.random() * innerHeight * 0.7;
+                const x = -100 - Math.random() * 200;
+                const speed = 4 + Math.random() * 3;
+                this.shootingStars.push({
+                    x, y,
+                    vx: speed,
+                    vy: speed * 0.3,
+                    life: 0,
+                    maxLife: 2000,
+                    len: 150 + Math.random() * 100
+                });
+            }
+
+            addPhenomenonEffect(type, element) {
+                const rect = element.getBoundingClientRect();
+                const x = rect.left + rect.width / 2;
+                const y = rect.top + rect.height / 2;
+                const now = performance.now();
+
+                switch (type) {
+                    case 'solar_wind':
+                        // Create flowing wind streams
+                        for (let i = 0; i < 3; i++) {
+                            this.effects.push({
+                                kind: 'wind',
+                                start: now,
+                                duration: 2000,
+                                x: 0,
+                                y: y - 40 + i * 30,
+                                intensity: 0.8
+                            });
+                        }
+                        break;
+                    case 'solar_flares':
+                        // Create radial burst effect
+                        this.effects.push({
+                            kind: 'flare',
+                            start: now,
+                            duration: 1500,
+                            x, y,
+                            intensity: 1.0
+                        });
+                        break;
+                    case 'cme':
+                        // Create expanding ring effect
+                        this.effects.push({
+                            kind: 'cme',
+                            start: now,
+                            duration: 2000,
+                            x, y,
+                            intensity: 0.9
+                        });
+                        break;
+                    case 'solar_storms':
+                        // Create lightning-like effects
+                        for (let i = 0; i < 4; i++) {
+                            this.effects.push({
+                                kind: 'storm',
+                                start: now + i * 100,
+                                duration: 1000,
+                                x: x + (Math.random() - 0.5) * 100,
+                                y: y + (Math.random() - 0.5) * 100,
+                                intensity: 0.7
+                            });
+                        }
+                        break;
+                    case 'auroras':
+                        // Create flowing aurora effect
+                        this.effects.push({
+                            kind: 'aurora',
+                            start: now,
+                            duration: 2500,
+                            x, y,
+                            intensity: 0.8
+                        });
+                        break;
+                    case 'radiation_belts':
+                        // Create particle belt effect
+                        this.effects.push({
+                            kind: 'belt',
+                            start: now,
+                            duration: 1800,
+                            x, y,
+                            intensity: 0.6
+                        });
+                        break;
+                }
+            }
+
+            render(ts) {
+                this.ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+                // Render particles
+                this.particles.forEach(particle => {
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+                    
+                    if (particle.x < 0 || particle.x > innerWidth) particle.vx *= -1;
+                    if (particle.y < 0 || particle.y > innerHeight) particle.vy *= -1;
+
+                    this.ctx.save();
+                    this.ctx.globalAlpha = particle.opacity;
+                    this.ctx.fillStyle = '#4facfe';
+                    this.ctx.beginPath();
+                    this.ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                    this.ctx.fill();
+                    this.ctx.restore();
+                });
+
+                // Render shooting stars
+                for (let i = this.shootingStars.length - 1; i >= 0; i--) {
+                    const star = this.shootingStars[i];
+                    star.life += 16;
+                    star.x += star.vx;
+                    star.y += star.vy;
+
+                    this.ctx.save();
+                    const grad = this.ctx.createLinearGradient(star.x, star.y, star.x - star.len, star.y - star.len * 0.3);
+                    grad.addColorStop(0, 'rgba(255,255,255,0.9)');
+                    grad.addColorStop(1, 'rgba(0,242,254,0)');
+                    this.ctx.strokeStyle = grad;
+                    this.ctx.lineWidth = 2;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(star.x, star.y);
+                    this.ctx.lineTo(star.x - star.len, star.y - star.len * 0.3);
+                    this.ctx.stroke();
+                    this.ctx.restore();
+
+                    if (star.x - star.len > innerWidth + 100 || star.life > star.maxLife) {
+                        this.shootingStars.splice(i, 1);
+                    }
+                }
+
+                // Render effects
+                for (let i = this.effects.length - 1; i >= 0; i--) {
+                    const effect = this.effects[i];
+                    const t = (ts - effect.start) / effect.duration;
+                    
+                    if (t >= 1) {
+                        this.effects.splice(i, 1);
+                        continue;
+                    }
+
+                    this.renderEffect(effect, t);
+                }
+
+                requestAnimationFrame((ts) => this.render(ts || performance.now()));
+            }
+
+            renderEffect(effect, t) {
+                this.ctx.save();
+
+                switch (effect.kind) {
+                    case 'wind':
+                        this.ctx.strokeStyle = `rgba(79,172,254,${(0.7 - t * 0.6) * effect.intensity})`;
+                        this.ctx.lineWidth = 4 + (1 - t) * 6;
+                        this.ctx.beginPath();
+                        for (let x = -50; x < innerWidth + 50; x += 25) {
+                            const y = effect.y + Math.sin((x + t * 200) * 0.008) * 40 * (1 - t);
+                            if (x === -50) this.ctx.moveTo(x, y);
+                            else this.ctx.lineTo(x, y);
+                        }
+                        this.ctx.stroke();
+                        break;
+
+                    case 'flare':
+                        const r = 40 + t * 300;
+                        const alpha = 0.9 * (1 - t) * effect.intensity;
+                        const grad = this.ctx.createRadialGradient(effect.x, effect.y, 0, effect.x, effect.y, r);
+                        grad.addColorStop(0, `rgba(255, 230, 120, ${alpha})`);
+                        grad.addColorStop(0.4, `rgba(255, 140, 60, ${alpha * 0.8})`);
+                        grad.addColorStop(0.8, `rgba(255, 80, 40, ${alpha * 0.4})`);
+                        grad.addColorStop(1, 'rgba(255, 40, 20, 0)');
+                        this.ctx.fillStyle = grad;
+                        this.ctx.beginPath();
+                        this.ctx.arc(effect.x, effect.y, r, 0, Math.PI * 2);
+                        this.ctx.fill();
+                        break;
+
+                    case 'cme':
+                        const radius = 30 + t * 350;
+                        this.ctx.lineWidth = 8 * (1 - t) + 3;
+                        this.ctx.strokeStyle = `rgba(255, 140, 100, ${0.9 * (1 - t) * effect.intensity})`;
+                        this.ctx.beginPath();
+                        this.ctx.arc(effect.x, effect.y, radius, 0, Math.PI * 2);
+                        this.ctx.stroke();
+                        this.ctx.strokeStyle = `rgba(255, 200, 150, ${0.5 * (1 - t) * effect.intensity})`;
+                        this.ctx.lineWidth = 3;
+                        this.ctx.beginPath();
+                        this.ctx.arc(effect.x, effect.y, radius + 20, 0, Math.PI * 2);
+                        this.ctx.stroke();
+                        break;
+
+                    case 'storm':
+                        this.ctx.strokeStyle = `rgba(173, 216, 255, ${0.9 * (1 - t) * effect.intensity})`;
+                        this.ctx.lineWidth = 4;
+                        this.ctx.shadowBlur = 15;
+                        this.ctx.shadowColor = '#7fd1ff';
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(effect.x - 80, effect.y - 40);
+                        for (let i = 0; i < 6; i++) {
+                            const x = effect.x - 80 + i * 25 + Math.random() * 15;
+                            const y = effect.y - 40 + Math.random() * 20;
+                            this.ctx.lineTo(x, y);
+                        }
+                        this.ctx.stroke();
+                        this.ctx.shadowBlur = 0;
+                        break;
+
+                    case 'aurora':
+                        this.ctx.strokeStyle = `rgba(0, 255, 150, ${0.8 * (1 - t) * effect.intensity})`;
+                        this.ctx.lineWidth = 6;
+                        this.ctx.beginPath();
+                        for (let x = effect.x - 100; x < effect.x + 100; x += 10) {
+                            const y = effect.y + Math.sin((x + t * 300) * 0.02) * 60 * (1 - t);
+                            if (x === effect.x - 100) this.ctx.moveTo(x, y);
+                            else this.ctx.lineTo(x, y);
+                        }
+                        this.ctx.stroke();
+                        break;
+
+                    case 'belt':
+                        const beltRadius = 50 + t * 200;
+                        this.ctx.strokeStyle = `rgba(150, 100, 255, ${0.7 * (1 - t) * effect.intensity})`;
+                        this.ctx.lineWidth = 5;
+                        this.ctx.beginPath();
+                        this.ctx.arc(effect.x, effect.y, beltRadius, 0, Math.PI * 2);
+                        this.ctx.stroke();
+                        this.ctx.strokeStyle = `rgba(200, 150, 255, ${0.4 * (1 - t) * effect.intensity})`;
+                        this.ctx.lineWidth = 2;
+                        this.ctx.beginPath();
+                        this.ctx.arc(effect.x, effect.y, beltRadius + 30, 0, Math.PI * 2);
+                        this.ctx.stroke();
+                        break;
+                }
+
+                this.ctx.restore();
+            }
+
+            startAnimation() {
+                // Spawn shooting stars periodically
+                setInterval(() => this.spawnShootingStar(), 2000);
+                
+                // Start render loop
+                requestAnimationFrame((ts) => this.render(ts || performance.now()));
+            }
+
+            bindEvents() {
+                window.addEventListener('resize', () => this.resizeCanvas());
+                
+                // Add click particle effects
+                document.addEventListener('click', (e) => {
+                    if (e.target.closest('.card')) return;
+                    this.spawnClickParticles(e.clientX, e.clientY);
+                });
+            }
+
+            spawnClickParticles(x, y) {
+                for (let i = 0; i < 8; i++) {
+                    const angle = (Math.PI * 2 * i) / 8;
+                    const distance = 30 + Math.random() * 20;
+                    const particle = document.createElement('div');
+                    particle.style.position = 'fixed';
+                    particle.style.left = x + 'px';
+                    particle.style.top = y + 'px';
+                    particle.style.width = '4px';
+                    particle.style.height = '4px';
+                    particle.style.background = '#4facfe';
+                    particle.style.borderRadius = '50%';
+                    particle.style.pointerEvents = 'none';
+                    particle.style.zIndex = '1000';
+                    particle.style.boxShadow = '0 0 10px #4facfe';
+                    
+                    document.body.appendChild(particle);
+                    
+                    const endX = x + Math.cos(angle) * distance;
+                    const endY = y + Math.sin(angle) * distance;
+                    
+                    particle.animate([
+                        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                        { transform: `translate(${endX - x}px, ${endY - y}px) scale(0)`, opacity: 0 }
+                    ], {
+                        duration: 600,
+                        easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
+                    }).onfinish = () => particle.remove();
+                }
+            }
+        }
+
+        // Initialize effects when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            const effects = new StellarEffects();
+            
+            // Add smooth scroll behavior
+            document.documentElement.style.scrollBehavior = 'smooth';
+            
+            // Add keyboard navigation
+            const menuButtons = document.querySelectorAll('.menu-btn');
+            let currentIndex = 0;
+            
+            menuButtons.forEach((btn, index) => {
+                btn.addEventListener('click', () => {
+                    // Add visual feedback
+                    btn.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        btn.style.transform = '';
+                    }, 150);
+                    
+                    // Trigger phenomenon effect
+                    const phenomenon = btn.dataset.key;
+                    if (phenomenon) {
+                        effects.addPhenomenonEffect(phenomenon, btn);
+                    }
+                });
+                
+                btn.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        btn.click();
+                    }
+                });
+            });
+            
+            // Arrow key navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    currentIndex = (currentIndex + 1) % menuButtons.length;
+                    menuButtons[currentIndex].focus();
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    currentIndex = (currentIndex - 1 + menuButtons.length) % menuButtons.length;
+                    menuButtons[currentIndex].focus();
+                }
+            });
+        });
+    </script>
+
+    <!-- Keep original scripts for functionality -->
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

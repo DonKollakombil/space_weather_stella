@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Auto-Play Audio Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1a2e 25%, #16213e 50%, #0f1419 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            margin: 0;
+        }
+        
+        .container {
+            text-align: center;
+            max-width: 600px;
+            background: rgba(11, 20, 38, 0.8);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(79, 172, 254, 0.2);
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a8b2d1;
+            margin-bottom: 2rem;
+        }
+        
+        .status {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 12px;
+            background: rgba(79, 172, 254, 0.1);
+            border: 1px solid rgba(79, 172, 254, 0.3);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .status.success {
+            background: rgba(0, 255, 150, 0.1);
+            border-color: rgba(0, 255, 150, 0.3);
+        }
+        
+        .status.error {
+            background: rgba(255, 140, 60, 0.1);
+            border-color: rgba(255, 140, 60, 0.3);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: #ffffff;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            margin: 0.5rem;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+        }
+        
+        .btn.secondary {
+            background: rgba(79, 172, 254, 0.1);
+            border: 1px solid rgba(79, 172, 254, 0.3);
+        }
+        
+        .audio-controls {
+            margin: 2rem 0;
+            padding: 1rem;
+            background: rgba(11, 20, 38, 0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(79, 172, 254, 0.2);
+        }
+        
+        audio {
+            width: 100%;
+            margin: 1rem 0;
+        }
+        
+        .instructions {
+            text-align: left;
+            background: rgba(11, 20, 38, 0.4);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+            color: #a8b2d1;
+        }
+        
+        .instructions h4 {
+            color: #4facfe;
+            margin-bottom: 0.5rem;
+        }
+        
+        .instructions ul {
+            margin: 0.5rem 0;
+            padding-left: 1.5rem;
+        }
+        
+        .instructions li {
+            margin: 0.25rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🎵 Auto-Play Audio Test</h1>
+        <p class="subtitle">Testing automatic audio playback strategies</p>
+        
+        <div class="audio-controls">
+            <audio id="test-audio" preload="auto" controls>
+                <source src="intro.mp3" type="audio/mpeg">
+                <source src="intro.mp3" type="audio/mp3">
+                Your browser does not support the audio element.
+            </audio>
+        </div>
+        
+        <div id="status" class="status">
+            🚀 Initializing auto-play test...
+        </div>
+        
+        <div>
+            <button class="btn" onclick="testAutoplay()">🎵 Test Auto-Play</button>
+            <button class="btn" onclick="testMutedAutoplay()">🔇 Test Muted Auto-Play</button>
+            <button class="btn secondary" onclick="goToIntro()">🚀 Go to Intro</button>
+        </div>
+        
+        <div class="instructions">
+            <h4>📋 Auto-Play Strategies Tested:</h4>
+            <ul>
+                <li><strong>Strategy 1:</strong> Immediate unmuted autoplay</li>
+                <li><strong>Strategy 2:</strong> Muted autoplay, then unmute</li>
+                <li><strong>Strategy 3:</strong> Autoplay on user interaction</li>
+                <li><strong>Strategy 4:</strong> Fallback play button</li>
+            </ul>
+            
+            <h4>🔍 What to Check:</h4>
+            <ul>
+                <li>Browser console for detailed logs</li>
+                <li>Status messages above</li>
+                <li>Audio controls for playback state</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const audio = document.getElementById('test-audio');
+        const status = document.getElementById('status');
+        
+        function updateStatus(message, type = '') {
+            status.textContent = message;
+            status.className = `status ${type}`;
+            console.log(`[AUTOPLAY TEST] ${message}`);
+        }
+        
+        function testAutoplay() {
+            updateStatus('🎵 Testing immediate autoplay...');
+            audio.muted = false;
+            audio.volume = 0.7;
+            
+            audio.play().then(() => {
+                updateStatus('✅ Immediate autoplay SUCCESS!', 'success');
+            }).catch(err => {
+                updateStatus(`❌ Immediate autoplay failed: ${err.message}`, 'error');
+                console.error('Autoplay error:', err);
+            });
+        }
+        
+        function testMutedAutoplay() {
+            updateStatus('🔇 Testing muted autoplay...');
+            audio.muted = true;
+            audio.volume = 0.7;
+            
+            audio.play().then(() => {
+                updateStatus('✅ Muted autoplay SUCCESS! Unmuting in 1 second...', 'success');
+                setTimeout(() => {
+                    audio.muted = false;
+                    updateStatus('✅ Audio unmuted successfully!', 'success');
+                }, 1000);
+            }).catch(err => {
+                updateStatus(`❌ Muted autoplay failed: ${err.message}`, 'error');
+                console.error('Muted autoplay error:', err);
+            });
+        }
+        
+        function goToIntro() {
+            window.location.href = 'intro.html';
+        }
+        
+        // Set up comprehensive event listeners
+        audio.addEventListener('loadstart', () => updateStatus('🔄 Audio loading started...'));
+        audio.addEventListener('loadeddata', () => updateStatus('📊 Audio data loaded'));
+        audio.addEventListener('canplay', () => updateStatus('✅ Audio ready to play', 'success'));
+        audio.addEventListener('canplaythrough', () => updateStatus('✅ Audio fully loaded', 'success'));
+        audio.addEventListener('play', () => updateStatus('▶️ Audio started playing', 'success'));
+        audio.addEventListener('pause', () => updateStatus('⏸️ Audio paused'));
+        audio.addEventListener('ended', () => updateStatus('🏁 Audio finished playing'));
+        audio.addEventListener('error', (e) => {
+            updateStatus(`❌ Audio error: ${e.message || 'Unknown error'}`, 'error');
+        });
+        
+        // Auto-test on page load
+        window.addEventListener('load', () => {
+            updateStatus('🚀 Page loaded, testing autoplay strategies...');
+            
+            // Test immediate autoplay
+            setTimeout(() => {
+                testAutoplay();
+            }, 1000);
+        });
+        
+        // Test autoplay on user interaction
+        let userInteracted = false;
+        const interactionEvents = ['click', 'touchstart', 'keydown', 'mousemove'];
+        
+        const tryAutoplayOnInteraction = () => {
+            if (!userInteracted && audio.paused) {
+                userInteracted = true;
+                updateStatus('👆 User interaction detected, testing autoplay...');
+                audio.muted = false;
+                audio.play().then(() => {
+                    updateStatus('✅ Autoplay succeeded after user interaction!', 'success');
+                }).catch(err => {
+                    updateStatus(`❌ Autoplay failed even after interaction: ${err.message}`, 'error');
+                });
+                
+                // Remove event listeners
+                interactionEvents.forEach(event => {
+                    document.removeEventListener(event, tryAutoplayOnInteraction);
+                });
+            }
+        };
+        
+        // Add interaction listeners
+        interactionEvents.forEach(event => {
+            document.addEventListener(event, tryAutoplayOnInteraction, { once: true });
+        });
+        
+        // Initial status
+        updateStatus('🎵 Auto-play test ready. Click buttons to test different strategies.');
+    </script>
+</body>
+</html>

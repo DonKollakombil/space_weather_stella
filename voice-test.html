@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Voice Test - Stella AI</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1a2e 25%, #16213e 50%, #0f1419 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            margin: 0;
+            transform: scaleX(-1); /* Horizontal flip - mirror for reflection viewing */
+        }
+        
+        .container {
+            text-align: center;
+            max-width: 700px;
+            background: rgba(11, 20, 38, 0.8);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(79, 172, 254, 0.2);
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a8b2d1;
+            margin-bottom: 2rem;
+        }
+        
+        .voice-controls {
+            margin: 2rem 0;
+            padding: 1rem;
+            background: rgba(11, 20, 38, 0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(79, 172, 254, 0.2);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: #ffffff;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            margin: 0.5rem;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+        }
+        
+        .btn.secondary {
+            background: rgba(79, 172, 254, 0.1);
+            border: 1px solid rgba(79, 172, 254, 0.3);
+        }
+        
+        .btn.danger {
+            background: rgba(255, 140, 60, 0.8);
+        }
+        
+        .status {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 12px;
+            background: rgba(79, 172, 254, 0.1);
+            border: 1px solid rgba(79, 172, 254, 0.3);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .status.speaking {
+            background: rgba(0, 255, 150, 0.1);
+            border-color: rgba(0, 255, 150, 0.3);
+        }
+        
+        .status.error {
+            background: rgba(255, 140, 60, 0.1);
+            border-color: rgba(255, 140, 60, 0.3);
+        }
+        
+        .test-messages {
+            margin: 2rem 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .test-message {
+            background: rgba(11, 20, 38, 0.4);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(79, 172, 254, 0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .test-message:hover {
+            background: rgba(79, 172, 254, 0.1);
+            border-color: rgba(79, 172, 254, 0.4);
+        }
+        
+        .instructions {
+            text-align: left;
+            background: rgba(11, 20, 38, 0.4);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+            color: #a8b2d1;
+        }
+        
+        .instructions h4 {
+            color: #4facfe;
+            margin-bottom: 0.5rem;
+        }
+        
+        .instructions ul {
+            margin: 0.5rem 0;
+            padding-left: 1.5rem;
+        }
+        
+        .instructions li {
+            margin: 0.25rem 0;
+        }
+        
+        .voice-info {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(11, 20, 38, 0.3);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #a8b2d1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🎤 Voice Test - Stella AI</h1>
+        <p class="subtitle">Test the text-to-speech functionality</p>
+        
+        <div class="voice-controls">
+            <h3>Voice Controls</h3>
+            <button id="voice-toggle" class="btn" onclick="toggleVoice()">🔊 Voice On</button>
+            <button class="btn danger" onclick="stopSpeaking()">⏹️ Stop Speaking</button>
+            <button class="btn secondary" onclick="testVoice()">🎵 Test Voice</button>
+        </div>
+        
+        <div id="status" class="status">
+            Ready to test voice...
+        </div>
+        
+        <div class="voice-info" id="voice-info">
+            Loading voice information...
+        </div>
+        
+        <div class="test-messages">
+            <div class="test-message" onclick="speakTest('Hello! I am Stella, your space weather AI companion.')">
+                <strong>Greeting</strong><br>
+                Hello! I am Stella, your space weather AI companion.
+            </div>
+            
+            <div class="test-message" onclick="speakTest('The solar wind is a continuous stream of charged particles flowing from the Sun.')">
+                <strong>Solar Wind</strong><br>
+                The solar wind is a continuous stream of charged particles flowing from the Sun.
+            </div>
+            
+            <div class="test-message" onclick="speakTest('Auroras are beautiful light displays created when energetic particles collide with Earth\'s atmosphere.')">
+                <strong>Auroras</strong><br>
+                Auroras are beautiful light displays created when energetic particles collide with Earth's atmosphere.
+            </div>
+            
+            <div class="test-message" onclick="speakTest('Solar flares are sudden bursts of energy from the Sun that can affect Earth\'s atmosphere.')">
+                <strong>Solar Flares</strong><br>
+                Solar flares are sudden bursts of energy from the Sun that can affect Earth's atmosphere.
+            </div>
+            
+            <div class="test-message" onclick="speakTest('Space weather affects satellites, power grids, and communications on Earth.')">
+                <strong>Space Weather</strong><br>
+                Space weather affects satellites, power grids, and communications on Earth.
+            </div>
+            
+            <div class="test-message" onclick="speakTest('Welcome to the cosmic journey of space weather exploration!')">
+                <strong>Welcome</strong><br>
+                Welcome to the cosmic journey of space weather exploration!
+            </div>
+        </div>
+        
+        <div>
+            <button class="btn" onclick="goToChat()">💬 Go to Chat</button>
+            <button class="btn secondary" onclick="goToMain()">🏠 Go to Main App</button>
+        </div>
+        
+        <div class="instructions">
+            <h4>🎤 Voice Test Instructions:</h4>
+            <ul>
+                <li><strong>Click test messages</strong> to hear Stella speak</li>
+                <li><strong>Toggle Voice On/Off</strong> to enable/disable voice</li>
+                <li><strong>Stop Speaking</strong> to interrupt current speech</li>
+                <li><strong>Keyboard shortcuts:</strong> Ctrl+V to toggle voice, Escape to stop</li>
+            </ul>
+            
+            <h4>🔧 Troubleshooting:</h4>
+            <ul>
+                <li>Make sure your browser supports speech synthesis</li>
+                <li>Check that your system volume is up</li>
+                <li>Try different browsers if voice doesn't work</li>
+                <li>Look for error messages in the status area</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let voiceEnabled = true;
+        let speechSynthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        
+        const status = document.getElementById('status');
+        const voiceInfo = document.getElementById('voice-info');
+        const voiceToggle = document.getElementById('voice-toggle');
+        
+        function updateStatus(message, type = '') {
+            status.textContent = message;
+            status.className = `status ${type}`;
+            console.log(`[VOICE TEST] ${message}`);
+        }
+        
+        function updateVoiceInfo() {
+            if (!speechSynthesis) {
+                voiceInfo.textContent = '❌ Speech synthesis not supported in this browser';
+                return;
+            }
+            
+            const voices = speechSynthesis.getVoices();
+            
+            // Find the best female voice using the same logic as the main app
+            const femaleVoices = [
+                voices.find(voice => voice.name.includes('Samantha')),
+                voices.find(voice => voice.name.includes('Karen')),
+                voices.find(voice => voice.name.includes('Susan')),
+                voices.find(voice => voice.name.includes('Victoria')),
+                voices.find(voice => voice.name.includes('Zira')),
+                voices.find(voice => voice.name.includes('Hazel')),
+                voices.find(voice => voice.name.includes('Female')),
+                voices.find(voice => voice.name.includes('Woman')),
+                voices.find(voice => voice.name.includes('Girl'))
+            ].filter(Boolean);
+            
+            const selectedVoice = femaleVoices.length > 0 ? femaleVoices[0] : voices[0];
+            const defaultVoice = voices.find(v => v.default) || voices[0];
+            
+            voiceInfo.innerHTML = `
+                <strong>Voice Information:</strong><br>
+                Available voices: ${voices.length}<br>
+                Selected female voice: ${selectedVoice ? selectedVoice.name : 'None found'}<br>
+                Default voice: ${defaultVoice ? defaultVoice.name : 'Unknown'}<br>
+                Language: ${selectedVoice ? selectedVoice.lang : 'Unknown'}<br>
+                <small style="color: #a8b2d1;">Voice settings: Rate 0.85, Pitch 1.2, Volume 0.75</small>
+            `;
+        }
+        
+        function speakTest(text) {
+            if (!voiceEnabled || !speechSynthesis) {
+                updateStatus('❌ Voice is disabled or not supported', 'error');
+                return;
+            }
+            
+            // Stop any current speech
+            if (currentUtterance) {
+                speechSynthesis.cancel();
+            }
+            
+            // Create new utterance
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            
+            // Configure voice settings for softer, more female voice
+            currentUtterance.rate = 0.85; // Slower for softer delivery
+            currentUtterance.pitch = 1.2; // Higher pitch for more feminine tone
+            currentUtterance.volume = 0.75; // Softer volume level
+            
+            // Enhanced female voice selection with priority order
+            const voices = speechSynthesis.getVoices();
+            const femaleVoices = [
+                // High priority - known soft female voices
+                voices.find(voice => voice.name.includes('Samantha')), // macOS
+                voices.find(voice => voice.name.includes('Karen')), // macOS
+                voices.find(voice => voice.name.includes('Susan')), // macOS
+                voices.find(voice => voice.name.includes('Victoria')), // macOS
+                voices.find(voice => voice.name.includes('Zira')), // Windows
+                voices.find(voice => voice.name.includes('Hazel')), // Windows
+                voices.find(voice => voice.name.includes('Susan')), // Windows
+                voices.find(voice => voice.name.includes('Female')), // Generic
+                voices.find(voice => voice.name.includes('Woman')), // Generic
+                voices.find(voice => voice.name.includes('Girl')), // Generic
+                // Fallback - any voice with female indicators
+                voices.find(voice => 
+                    voice.name.toLowerCase().includes('female') ||
+                    voice.name.toLowerCase().includes('woman') ||
+                    voice.name.toLowerCase().includes('girl') ||
+                    voice.name.toLowerCase().includes('samantha') ||
+                    voice.name.toLowerCase().includes('karen') ||
+                    voice.name.toLowerCase().includes('susan') ||
+                    voice.name.toLowerCase().includes('victoria') ||
+                    voice.name.toLowerCase().includes('zira') ||
+                    voice.name.toLowerCase().includes('hazel')
+                )
+            ].filter(Boolean); // Remove undefined entries
+            
+            // Use the first available female voice
+            if (femaleVoices.length > 0) {
+                currentUtterance.voice = femaleVoices[0];
+                console.log(`Using female voice: ${femaleVoices[0].name}`);
+            } else {
+                console.log('No female voice found, using default voice');
+            }
+            
+            // Event handlers
+            currentUtterance.onstart = () => {
+                updateStatus('🔊 Speaking...', 'speaking');
+            };
+            
+            currentUtterance.onend = () => {
+                updateStatus('✅ Finished speaking');
+                currentUtterance = null;
+            };
+            
+            currentUtterance.onerror = (event) => {
+                updateStatus(`❌ Speech error: ${event.error}`, 'error');
+                console.error('Speech synthesis error:', event);
+            };
+            
+            // Start speaking
+            speechSynthesis.speak(currentUtterance);
+        }
+        
+        function stopSpeaking() {
+            if (speechSynthesis && speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+                updateStatus('⏹️ Speech stopped');
+            }
+        }
+        
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            
+            voiceToggle.textContent = voiceEnabled ? '🔊 Voice On' : '🔇 Voice Off';
+            voiceToggle.style.background = voiceEnabled ? 
+                'linear-gradient(135deg, #4facfe, #00f2fe)' : 
+                'rgba(79, 172, 254, 0.3)';
+            
+            if (!voiceEnabled) {
+                stopSpeaking();
+            }
+            
+            updateStatus(`Voice ${voiceEnabled ? 'enabled' : 'disabled'}`);
+        }
+        
+        function testVoice() {
+            speakTest('Hello! This is a test of Stella\'s voice. If you can hear this, the text-to-speech is working correctly!');
+        }
+        
+        function goToChat() {
+            window.location.href = 'index.html#chat';
+        }
+        
+        function goToMain() {
+            window.location.href = 'index.html';
+        }
+        
+        // Initialize when page loads
+        window.addEventListener('load', () => {
+            updateVoiceInfo();
+            
+            // Wait for voices to load
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = () => {
+                    updateVoiceInfo();
+                };
+            }
+            
+            // Check if speech synthesis is supported
+            if (!speechSynthesis) {
+                updateStatus('❌ Speech synthesis not supported in this browser', 'error');
+                voiceToggle.textContent = '🔇 Voice Unavailable';
+                voiceToggle.disabled = true;
+                voiceToggle.style.opacity = '0.5';
+            } else {
+                updateStatus('✅ Voice test ready. Click a message to test!');
+            }
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'v') {
+                e.preventDefault();
+                toggleVoice();
+            }
+            if (e.key === 'Escape' && speechSynthesis && speechSynthesis.speaking) {
+                e.preventDefault();
+                stopSpeaking();
+            }
+        });
+    </script>
+</body>
+</html>

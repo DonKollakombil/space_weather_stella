@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Test Intro Audio</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1a2e 25%, #16213e 50%, #0f1419 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .test-container {
+            text-align: center;
+            max-width: 600px;
+        }
+        
+        .test-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #4facfe;
+        }
+        
+        .audio-controls {
+            margin: 2rem 0;
+            padding: 1rem;
+            background: rgba(11, 20, 38, 0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(79, 172, 254, 0.2);
+        }
+        
+        audio {
+            width: 100%;
+            margin: 1rem 0;
+        }
+        
+        .test-btn {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: #ffffff;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            margin: 0.5rem;
+            transition: all 0.3s;
+        }
+        
+        .test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+        }
+        
+        .status {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 8px;
+            background: rgba(79, 172, 254, 0.1);
+            border: 1px solid rgba(79, 172, 254, 0.3);
+        }
+        
+        .error {
+            background: rgba(255, 140, 60, 0.1);
+            border-color: rgba(255, 140, 60, 0.3);
+        }
+        
+        .success {
+            background: rgba(0, 255, 150, 0.1);
+            border-color: rgba(0, 255, 150, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="test-title">🔊 Intro Audio Test</h1>
+        
+        <div class="audio-controls">
+            <h3>Audio File Test</h3>
+            <audio id="test-audio" controls preload="auto">
+                <source src="intro.mp3" type="audio/mpeg">
+                <source src="intro.mp3" type="audio/mp3">
+                Your browser does not support the audio element.
+            </audio>
+            
+            <div>
+                <button class="test-btn" onclick="testPlay()">▶️ Play Audio</button>
+                <button class="test-btn" onclick="testPause()">⏸️ Pause Audio</button>
+                <button class="test-btn" onclick="testLoad()">🔄 Reload Audio</button>
+            </div>
+        </div>
+        
+        <div id="status" class="status">
+            Ready to test audio...
+        </div>
+        
+        <div style="margin-top: 2rem;">
+            <button class="test-btn" onclick="goToIntro()">🚀 Go to Full Intro</button>
+            <button class="test-btn" onclick="goToMain()">⭐ Go to Main App</button>
+        </div>
+    </div>
+
+    <script>
+        const audio = document.getElementById('test-audio');
+        const status = document.getElementById('status');
+        
+        function updateStatus(message, type = '') {
+            status.textContent = message;
+            status.className = `status ${type}`;
+            console.log(message);
+        }
+        
+        function testPlay() {
+            updateStatus('Attempting to play audio...');
+            audio.play().then(() => {
+                updateStatus('✅ Audio playing successfully!', 'success');
+            }).catch(err => {
+                updateStatus(`❌ Play failed: ${err.message}`, 'error');
+            });
+        }
+        
+        function testPause() {
+            audio.pause();
+            updateStatus('⏸️ Audio paused');
+        }
+        
+        function testLoad() {
+            updateStatus('🔄 Reloading audio...');
+            audio.load();
+            audio.addEventListener('canplay', () => {
+                updateStatus('✅ Audio loaded successfully!', 'success');
+            }, { once: true });
+            audio.addEventListener('error', (e) => {
+                updateStatus(`❌ Load failed: ${e.message}`, 'error');
+            }, { once: true });
+        }
+        
+        function goToIntro() {
+            window.location.href = 'intro.html';
+        }
+        
+        function goToMain() {
+            window.location.href = 'index.html';
+        }
+        
+        // Set up event listeners for debugging
+        audio.addEventListener('loadstart', () => updateStatus('🔄 Audio loading started...'));
+        audio.addEventListener('loadeddata', () => updateStatus('📊 Audio data loaded'));
+        audio.addEventListener('canplay', () => updateStatus('✅ Audio ready to play', 'success'));
+        audio.addEventListener('canplaythrough', () => updateStatus('✅ Audio fully loaded', 'success'));
+        audio.addEventListener('play', () => updateStatus('▶️ Audio started playing', 'success'));
+        audio.addEventListener('pause', () => updateStatus('⏸️ Audio paused'));
+        audio.addEventListener('ended', () => updateStatus('🏁 Audio finished playing'));
+        audio.addEventListener('error', (e) => {
+            updateStatus(`❌ Audio error: ${e.message || 'Unknown error'}`, 'error');
+        });
+        
+        // Initial status
+        updateStatus('Audio test page loaded. Click "Play Audio" to test.');
+    </script>
+</body>
+</html>

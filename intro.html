@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stella — Space Weather Buddy | Welcome</title>
+    <meta name="description" content="Explore space weather phenomena with Stella, your interactive space weather companion. Learn about solar winds, auroras, and more!" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1a2e 25%, #16213e 50%, #0f1419 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            transform: scaleX(-1); /* Horizontal flip - mirror for reflection viewing */
+        }
+
+        /* Animated starfield background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Particle effects canvas */
+        .fx-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Main intro container */
+        .intro-container {
+            position: relative;
+            z-index: 3;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        /* Header section */
+        .intro-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .intro-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 50%, #a8edea 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px rgba(79, 172, 254, 0.3);
+        }
+
+        .intro-subtitle {
+            font-size: 1.5rem;
+            color: #a8b2d1;
+            font-weight: 400;
+            margin-bottom: 2rem;
+        }
+
+        .intro-description {
+            font-size: 1.2rem;
+            color: #a8b2d1;
+            max-width: 600px;
+            line-height: 1.6;
+            margin-bottom: 3rem;
+        }
+
+
+        /* Start button */
+        .start-section {
+            text-align: center;
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #ffffff;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.3);
+        }
+
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .start-btn:hover::before {
+            left: 100%;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(79, 172, 254, 0.4), 0 0 30px rgba(0, 242, 254, 0.2);
+        }
+
+        .start-btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-icon {
+            font-size: 1.5rem;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Progress bar */
+        .progress-section {
+            margin: 2rem 0;
+            animation: fadeInUp 1s ease-out 0.9s both;
+        }
+
+        .progress-bar {
+            width: 300px;
+            height: 4px;
+            background: rgba(79, 172, 254, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 0 auto 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            border-radius: 2px;
+            animation: progressLoad 3s ease-in-out;
+        }
+
+        @keyframes progressLoad {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        .progress-text {
+            color: #a8b2d1;
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .intro-logo {
+                font-size: 3rem;
+            }
+
+            .intro-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .start-btn {
+                padding: 1rem 2rem;
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated starfield background -->
+    <div class="stars" id="stars"></div>
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <div class="intro-container">
+        <header class="intro-header">
+            <div class="intro-logo">⭐ Stella</div>
+            <h1 class="intro-subtitle">Space Weather Buddy</h1>
+            <p class="intro-description">
+                Welcome to the cosmic journey of space weather exploration!<br>
+                Discover the amazing phenomena happening in our solar system.
+            </p>
+        </header>
+
+        <main class="intro-main">
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <p class="progress-text">Loading stellar experience...</p>
+            </div>
+
+            <div class="start-section">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;">
+                    <audio id="intro-audio" preload="auto" aria-hidden="true" style="display:none;" controls>
+                        <source src="intro.mp3" type="audio/mpeg">
+                        <source src="intro.mp3" type="audio/mp3">
+                        Your browser does not support the audio element.
+                    </audio>
+                    <button id="start-btn" class="start-btn" onclick="startApp()">
+                        <span>Begin Space Journey</span>
+                        <span class="btn-icon">🚀</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Visual Effects and Animations
+        class IntroEffects {
+            constructor() {
+                this.fxCanvas = document.getElementById('fx-canvas');
+                this.ctx = this.fxCanvas.getContext('2d');
+                this.particles = [];
+                this.shootingStars = [];
+                this.effects = [];
+                this.init();
+            }
+
+            init() {
+                this.resizeCanvas();
+                this.createStarfield();
+                this.createParticles();
+                this.startAnimation();
+                this.bindEvents();
+            }
+
+            resizeCanvas() {
+                const dpr = Math.max(1, window.devicePixelRatio || 1);
+                this.fxCanvas.width = Math.floor(innerWidth * dpr);
+                this.fxCanvas.height = Math.floor(innerHeight * dpr);
+                this.fxCanvas.style.width = innerWidth + 'px';
+                this.fxCanvas.style.height = innerHeight + 'px';
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            createStarfield() {
+                const starsContainer = document.getElementById('stars');
+                const numStars = 120;
+                
+                for (let i = 0; i < numStars; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.width = Math.random() * 3 + 1 + 'px';
+                    star.style.height = star.style.width;
+                    star.style.animationDelay = Math.random() * 3 + 's';
+                    star.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    starsContainer.appendChild(star);
+                }
+            }
+
+            createParticles() {
+                for (let i = 0; i < 40; i++) {
+                    this.particles.push({
+                        x: Math.random() * innerWidth,
+                        y: Math.random() * innerHeight,
+                        vx: (Math.random() - 0.5) * 0.3,
+                        vy: (Math.random() - 0.5) * 0.3,
+                        size: Math.random() * 2 + 1,
+                        opacity: Math.random() * 0.4 + 0.1
+                    });
+                }
+            }
+
+            spawnShootingStar() {
+                const y = Math.random() * innerHeight * 0.8;
+                const x = -80 - Math.random() * 150;
+                const speed = 3 + Math.random() * 2;
+                this.shootingStars.push({
+                    x, y,
+                    vx: speed,
+                    vy: speed * 0.25,
+                    life: 0,
+                    maxLife: 2500,
+                    len: 120 + Math.random() * 80
+                });
+            }
+
+
+            render(ts) {
+                this.ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+                // Render particles
+                this.particles.forEach(particle => {
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+                    
+                    if (particle.x < 0 || particle.x > innerWidth) particle.vx *= -1;
+                    if (particle.y < 0 || particle.y > innerHeight) particle.vy *= -1;
+
+                    this.ctx.save();
+                    this.ctx.globalAlpha = particle.opacity;
+                    this.ctx.fillStyle = '#4facfe';
+                    this.ctx.beginPath();
+                    this.ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                    this.ctx.fill();
+                    this.ctx.restore();
+                });
+
+                // Render shooting stars
+                for (let i = this.shootingStars.length - 1; i >= 0; i--) {
+                    const star = this.shootingStars[i];
+                    star.life += 16;
+                    star.x += star.vx;
+                    star.y += star.vy;
+
+                    this.ctx.save();
+                    const grad = this.ctx.createLinearGradient(star.x, star.y, star.x - star.len, star.y - star.len * 0.3);
+                    grad.addColorStop(0, 'rgba(255,255,255,0.9)');
+                    grad.addColorStop(1, 'rgba(0,242,254,0)');
+                    this.ctx.strokeStyle = grad;
+                    this.ctx.lineWidth = 2;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(star.x, star.y);
+                    this.ctx.lineTo(star.x - star.len, star.y - star.len * 0.3);
+                    this.ctx.stroke();
+                    this.ctx.restore();
+
+                    if (star.x - star.len > innerWidth + 100 || star.life > star.maxLife) {
+                        this.shootingStars.splice(i, 1);
+                    }
+                }
+
+                // Render effects
+                for (let i = this.effects.length - 1; i >= 0; i--) {
+                    const effect = this.effects[i];
+                    const t = (ts - effect.start) / effect.duration;
+                    
+                    if (t >= 1) {
+                        this.effects.splice(i, 1);
+                        continue;
+                    }
+
+                    this.renderEffect(effect, t);
+                }
+
+                requestAnimationFrame((ts) => this.render(ts || performance.now()));
+            }
+
+
+            startAnimation() {
+                // Spawn shooting stars periodically
+                setInterval(() => this.spawnShootingStar(), 3000);
+                
+                // Start render loop
+                requestAnimationFrame((ts) => this.render(ts || performance.now()));
+            }
+
+            bindEvents() {
+                window.addEventListener('resize', () => this.resizeCanvas());
+                
+                // Add click particle effects
+                document.addEventListener('click', (e) => {
+                    if (e.target.closest('.phenomenon-btn')) return;
+                    this.spawnClickParticles(e.clientX, e.clientY);
+                });
+            }
+
+            spawnClickParticles(x, y) {
+                for (let i = 0; i < 6; i++) {
+                    const angle = (Math.PI * 2 * i) / 6;
+                    const distance = 25 + Math.random() * 15;
+                    const particle = document.createElement('div');
+                    particle.style.position = 'fixed';
+                    particle.style.left = x + 'px';
+                    particle.style.top = y + 'px';
+                    particle.style.width = '3px';
+                    particle.style.height = '3px';
+                    particle.style.background = '#4facfe';
+                    particle.style.borderRadius = '50%';
+                    particle.style.pointerEvents = 'none';
+                    particle.style.zIndex = '1000';
+                    particle.style.boxShadow = '0 0 8px #4facfe';
+                    
+                    document.body.appendChild(particle);
+                    
+                    const endX = x + Math.cos(angle) * distance;
+                    const endY = y + Math.sin(angle) * distance;
+                    
+                    particle.animate([
+                        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                        { transform: `translate(${endX - x}px, ${endY - y}px) scale(0)`, opacity: 0 }
+                    ], {
+                        duration: 500,
+                        easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
+                    }).onfinish = () => particle.remove();
+                }
+            }
+        }
+
+        // Initialize effects when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            const effects = new IntroEffects();
+            // Wire up intro audio controls and attempt autoplay
+            const introAudio = document.getElementById('intro-audio');
+            const startBtn = document.getElementById('start-btn');
+            
+            if (introAudio) {
+                // Set up audio event listeners for better debugging
+                introAudio.addEventListener('loadstart', () => console.log('Audio: loadstart'));
+                introAudio.addEventListener('loadeddata', () => console.log('Audio: loadeddata'));
+                introAudio.addEventListener('canplay', () => console.log('Audio: canplay'));
+                introAudio.addEventListener('canplaythrough', () => console.log('Audio: canplaythrough'));
+                introAudio.addEventListener('error', (e) => console.error('Audio error:', e));
+                
+                // Always attempt to play when Start is clicked (user gesture)
+                startBtn.addEventListener('click', () => {
+                    console.log('Start button clicked - attempting to play audio');
+                    introAudio.muted = false;
+                    introAudio.volume = 0.7; // Set a reasonable volume
+                    
+                    introAudio.play().then(() => {
+                        console.log('Audio started playing successfully');
+                    }).catch(err => {
+                        console.warn('Intro audio play failed on Start click:', err);
+                        showAudioError();
+                    });
+                });
+
+                // Enhanced autoplay with multiple strategies
+                const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                
+                if (!prefersReduced) {
+                    // Strategy 1: Immediate autoplay attempt
+                    setTimeout(() => {
+                        console.log('Attempting immediate autoplay...');
+                        introAudio.volume = 0.7;
+                        introAudio.muted = false;
+                        
+                        introAudio.play().then(() => {
+                            console.log('✅ Intro audio autoplay succeeded immediately');
+                        }).catch((err) => {
+                            console.warn('Immediate autoplay failed:', err);
+                            
+                            // Strategy 2: Try muted autoplay first, then unmute
+                            console.log('Attempting muted autoplay...');
+                            introAudio.muted = true;
+                            introAudio.play().then(() => {
+                                console.log('✅ Muted autoplay succeeded, unmuting...');
+                                setTimeout(() => {
+                                    introAudio.muted = false;
+                                    console.log('✅ Audio unmuted successfully');
+                                }, 500);
+                            }).catch((err2) => {
+                                console.warn('Muted autoplay also failed:', err2);
+                                
+                                // Strategy 3: Show play button for user interaction
+                                showPlayButton();
+                            });
+                        });
+                    }, 500);
+                    
+                    // Strategy 4: Try again after user interacts with page
+                    let userInteracted = false;
+                    const interactionEvents = ['click', 'touchstart', 'keydown', 'mousemove'];
+                    
+                    const tryAutoplayOnInteraction = () => {
+                        if (!userInteracted && introAudio.paused) {
+                            userInteracted = true;
+                            console.log('User interaction detected, attempting autoplay...');
+                            introAudio.muted = false;
+                            introAudio.play().then(() => {
+                                console.log('✅ Autoplay succeeded after user interaction');
+                            }).catch((err) => {
+                                console.warn('Autoplay failed even after interaction:', err);
+                                showPlayButton();
+                            });
+                            
+                            // Remove event listeners after first interaction
+                            interactionEvents.forEach(event => {
+                                document.removeEventListener(event, tryAutoplayOnInteraction);
+                            });
+                        }
+                    };
+                    
+                    // Add interaction listeners
+                    interactionEvents.forEach(event => {
+                        document.addEventListener(event, tryAutoplayOnInteraction, { once: true });
+                    });
+                }
+            }
+
+            // Helper functions for audio handling
+            function showPlayButton() {
+                if (document.getElementById('play-audio-btn')) return;
+                const btn = document.createElement('button');
+                btn.id = 'play-audio-btn';
+                btn.innerHTML = '🔊 Play Intro Audio';
+                btn.setAttribute('aria-live', 'polite');
+                btn.style.position = 'fixed';
+                btn.style.right = '1rem';
+                btn.style.bottom = '1rem';
+                btn.style.zIndex = 9999;
+                btn.style.background = 'linear-gradient(135deg,#4facfe,#00f2fe)';
+                btn.style.color = '#fff';
+                btn.style.border = 'none';
+                btn.style.padding = '0.6rem 1rem';
+                btn.style.borderRadius = '999px';
+                btn.style.boxShadow = '0 8px 24px rgba(79,172,254,0.25)';
+                btn.style.cursor = 'pointer';
+                btn.style.fontSize = '0.9rem';
+                btn.addEventListener('click', () => {
+                    introAudio.play().then(() => {
+                        console.log('Audio started via play button');
+                        btn.remove();
+                    }).catch(e => {
+                        console.warn('Play button failed:', e);
+                        showAudioError();
+                    });
+                });
+                document.body.appendChild(btn);
+            }
+
+            function showAudioError() {
+                if (document.getElementById('audio-error')) return;
+                const errorDiv = document.createElement('div');
+                errorDiv.id = 'audio-error';
+                errorDiv.innerHTML = '⚠️ Audio unavailable - Click Start to continue';
+                errorDiv.style.position = 'fixed';
+                errorDiv.style.right = '1rem';
+                errorDiv.style.bottom = '1rem';
+                errorDiv.style.zIndex = 9999;
+                errorDiv.style.background = 'rgba(255, 140, 60, 0.9)';
+                errorDiv.style.color = '#fff';
+                errorDiv.style.padding = '0.6rem 1rem';
+                errorDiv.style.borderRadius = '999px';
+                errorDiv.style.fontSize = '0.9rem';
+                errorDiv.style.boxShadow = '0 8px 24px rgba(255, 140, 60, 0.25)';
+                document.body.appendChild(errorDiv);
+                
+                // Remove error message after 5 seconds
+                setTimeout(() => {
+                    if (errorDiv.parentNode) {
+                        errorDiv.remove();
+                    }
+                }, 5000);
+            }
+            
+            // Add smooth scroll behavior
+            document.documentElement.style.scrollBehavior = 'smooth';
+            
+        });
+
+        // Intro functionality
+        function startApp() {
+            const introContainer = document.querySelector('.intro-container');
+            
+            // Add fade out animation
+            introContainer.style.animation = 'introFadeOut 0.8s ease-in forwards';
+            
+            // Redirect to main app after animation
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 800);
+        }
+        
+        // Add fade out animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes introFadeOut {
+                from { 
+                    opacity: 1; 
+                    transform: scale(1);
+                }
+                to { 
+                    opacity: 0; 
+                    transform: scale(0.95);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
